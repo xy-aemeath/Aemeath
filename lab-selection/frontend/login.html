@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 实训室进组选拔</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-aside">
+      <h1 class="auth-title">实训室进组选拔</h1>
+    </section>
+    <section class="auth-card">
+      <div class="seg" id="tabs">
+        <button class="seg-btn is-on" type="button" data-tab="login">登录</button>
+        <button class="seg-btn" type="button" data-tab="register">注册</button>
+      </div>
+
+      <div class="roles" id="roles">
+        <button class="role-btn is-on" type="button" data-role="student">学生</button>
+        <button class="role-btn" type="button" data-role="mentor">导师</button>
+        <button class="role-btn" type="button" data-role="admin">管理员</button>
+      </div>
+
+      <form class="auth-form" id="login-form">
+        <div class="field">
+          <label for="login-user" id="login-user-label">学号</label>
+          <input id="login-user" autocomplete="username" placeholder="请输入账号">
+        </div>
+        <div class="field">
+          <label for="login-pass">密码</label>
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="请输入密码">
+        </div>
+        <p class="form-msg" id="login-msg"></p>
+        <button class="btn primary" type="submit">登录</button>
+        <p class="demo">
+          演示账号可直接填入：
+          <button type="button" data-demo="student">学生</button>
+          <button type="button" data-demo="mentor">导师</button>
+          <button type="button" data-demo="admin">管理员</button>
+        </p>
+      </form>
+
+      <form class="auth-form" id="register-form" hidden>
+        <div class="field">
+          <label for="reg-name">姓名</label>
+          <input id="reg-name" autocomplete="name" placeholder="请输入真实姓名">
+        </div>
+        <div class="field">
+          <label for="reg-user" id="reg-user-label">学号</label>
+          <input id="reg-user" autocomplete="username" placeholder="4–20 位字母、数字或下划线">
+        </div>
+        <div class="field" id="stu-fields">
+          <label>年级 / 专业 / 班级</label>
+          <div class="triple">
+            <input id="reg-grade" placeholder="2023 级">
+            <input id="reg-major" placeholder="人工智能">
+            <input id="reg-klass" placeholder="智能 2301">
+          </div>
+        </div>
+        <div class="field" id="mentor-fields" hidden>
+          <label for="reg-lab">所属实训室</label>
+          <select id="reg-lab"></select>
+        </div>
+        <div class="field">
+          <label for="reg-pass">密码</label>
+          <input id="reg-pass" type="password" autocomplete="new-password" placeholder="至少 6 位">
+        </div>
+        <div class="field">
+          <label for="reg-pass2">确认密码</label>
+          <input id="reg-pass2" type="password" autocomplete="new-password" placeholder="再次输入密码">
+        </div>
+        <p class="form-msg" id="reg-msg"></p>
+        <button class="btn primary" type="submit">注册并登录</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

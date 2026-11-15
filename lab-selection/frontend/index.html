@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实训室进组选拔 · 统一平台</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">组</span>
+      <span>
+        <strong>实训室进组选拔</strong>
+        <small>双向选择 · 分轮录取 · 统筹调剂</small>
+      </span>
+    </a>
+    <div class="catbox">
+      <label for="page-select">页面分类</label>
+      <select class="cat-select" id="page-select" aria-label="页面分类"></select>
+    </div>
+    <div class="userbox">
+      <span class="avatar" id="user-avatar">学</span>
+      <span class="user-meta">
+        <strong id="user-name"></strong>
+        <small id="user-role"></small>
+      </span>
+      <button class="btn ghost tiny" type="button" id="logout">退出登录</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="hero"></section>
+
+    <section class="page" id="view-apply" hidden></section>
+    <section class="page" id="view-offers" hidden></section>
+    <section class="page" id="view-mentor" hidden></section>
+    <section class="page" id="view-admin" hidden></section>
+    <section class="page" id="view-notice" hidden></section>
+
+    <section class="panel" id="denied" hidden>
+      <h2>无权访问该页面</h2>
+      <p class="sub">当前账号只能进入所属身份分类的页面。可以切换账号，或回到可用页面继续操作。</p>
+      <button class="btn primary" type="button" id="denied-back">进入可用页面</button>
+    </section>
+  </main>
+
+  <template id="tpl-apply">
+    <section class="panel">
+      <h2>个人信息与简历</h2>
+      <p class="sub">姓名、学号、专业班级和 PDF 简历为提交志愿的必填内容。提交后，只有你本次选择的实训室导师可以查看这些信息。</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="apply-name">姓名</label>
+          <input id="apply-name" autocomplete="name" placeholder="请输入姓名">
+        </div>
+        <div class="field">
+          <label for="apply-sid">学号</label>
+          <input id="apply-sid" autocomplete="off" placeholder="请输入学号">
+        </div>
+        <div class="field">
+          <label for="apply-class">专业班级</label>
+          <input id="apply-class" autocomplete="off" placeholder="如：人工智能 智能 2301">
+        </div>
+      </div>
+      <div class="resume-row">
+        <div>
+          <b>简历附件</b>
+          <p class="hint">仅支持 PDF，单个文件不超过 2 MB。</p>
+        </div>
+        <label class="btn ghost tiny file-pick">
+          上传简历
+          <input id="apply-resume" type="file" accept="application/pdf,.pdf" hidden>
+        </label>
+      </div>
+      <div class="resume-file" id="resume-file" hidden>
+        <span id="resume-name"></span>
+        <button class="btn tiny" type="button" id="resume-view">在线查看</button>
+        <button class="btn tiny" type="button" id="resume-remove">移除</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="who">
+        <div>
+          <b id="stu-name"></b>
+          <div><span id="stu-meta"></span></div>
+        </div>
+        <span class="badge" id="submit-state">未提交</span>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="q" type="search" placeholder="搜索实训室、导师或方向">
+      </div>
+      <div class="grid" id="list"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="panel">
+      <h2>我的平行意向</h2>
+      <p class="sub">三个意向没有排序。提交后进入导师面试，名单不分先后。</p>
+      <div class="chips" id="chips"></div>
+      <div class="choice-row">
+        <label><input type="checkbox" id="inner"> 服从实训室内部调剂</label>
+        <label><input type="checkbox" id="college"> 服从全院实训室调剂</label>
+      </div>
+      <div class="actions">
+        <span class="hint" id="count-hint">已选 0 / 3</span>
+        <button class="btn primary" id="submit" type="button">提交意向</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-offers">
+    <div class="callout" id="rule"></div>
+    <section class="panel">
+      <div class="who">
+        <div>
+          <b id="stu-name"></b>
+          <div><span id="stu-meta"></span></div>
+        </div>
+        <span class="badge warn" id="choice-state">待选择</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn tiny is-pick" type="button" data-filter="all">全部</button>
+        <button class="btn tiny" type="button" data-filter="offer">拟录取</button>
+        <button class="btn tiny" type="button" data-filter="wait">递补</button>
+        <button class="btn tiny" type="button" data-filter="else">其他通知</button>
+      </div>
+      <div class="grid" id="list"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </template>
+
+  <template id="tpl-mentor">
+    <section class="stats" id="stats"></section>
+    <section class="panel">
+      <h2 id="lab-title"></h2>
+      <p class="sub">拟录取人数不能超过本轮剩余名额。超出时请先改回递补或未通过。学生若收到多份拟录取，还需要在下一步自行确认唯一去向。</p>
+      <div class="toolbar" id="filters">
+        <button class="btn tiny is-pick" type="button" data-filter="all">全部</button>
+        <button class="btn tiny" type="button" data-filter="todo">待评审</button>
+        <button class="btn tiny" type="button" data-filter="admit">拟录取</button>
+        <button class="btn tiny" type="button" data-filter="wait">递补</button>
+        <button class="btn tiny" type="button" data-filter="reject">未通过</button>
+      </div>
+      <div class="grid" id="list"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </template>
+
+  <template id="tpl-admin">
+    <section class="stats" id="stats"></section>
+    <div class="split">
+      <section class="panel">
+        <h2>各实训室名额</h2>
+        <p class="sub">第一轮结束后仍有空额的实训室，进入第二轮、第三轮补录；三轮之后的空额进入全院调剂池。</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>实训室</th><th>导师</th><th>名额</th><th>已占</th><th>剩余</th></tr>
+            </thead>
+            <tbody id="board"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>进程操作</h2>
+        <div class="toolbar">
+          <button class="btn orange" type="button" id="act-left">公布剩余名额</button>
+          <button class="btn" type="button" id="act-round">进入下一轮补录</button>
+          <button class="btn" type="button" id="act-pool">生成调剂池</button>
+          <button class="btn primary" type="button" id="act-notice">发布公示</button>
+        </div>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+  </template>
+
+  <template id="tpl-notice">
+    <div class="callout">公示期间如对名单有异议，请向学院提交书面说明。公示结束且无异议后，名单即为正式入组结果。</div>
+    <section class="panel">
+      <div class="toolbar">
+        <input class="search" id="q" type="search" placeholder="搜索姓名、学号、实训室或导师">
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>学生</th>
+              <th>学号</th>
+              <th>实训室</th>
+              <th>导师</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>没有符合条件的公示记录。</div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </template>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>
